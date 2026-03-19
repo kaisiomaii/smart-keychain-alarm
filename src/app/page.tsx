@@ -2,8 +2,10 @@
 
 
 "use client";
+
 import Image from "next/image";
 import { useState } from "react";
+import ModelViewer from "./ModelViewer";
 import useScrollAnimation from "./useScrollAnimation";
 
 export default function ProductPage() {
@@ -81,27 +83,8 @@ export default function ProductPage() {
       {/* Product Gallery */}
       <section className="w-full max-w-3xl mb-12 text-left" data-animate>
         <h2 className="text-4xl font-bold mb-2">Product Gallery</h2>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <div className="w-48 h-32 bg-gray-200 dark:bg-gray-700 rounded-lg shadow flex items-center justify-center hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
-            <div className="text-center text-gray-500 dark:text-gray-400">
-              <svg width="32" height="32" fill="none" viewBox="0 0 24 24" className="mx-auto mb-2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
-                <circle cx="9" cy="9" r="2" stroke="currentColor" strokeWidth="2"/>
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" stroke="currentColor" strokeWidth="2"/>
-              </svg>
-              <p className="text-sm">Product Image Coming Soon</p>
-            </div>
-          </div>
-          <div className="w-48 h-32 bg-gray-200 dark:bg-gray-700 rounded-lg shadow flex items-center justify-center hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
-            <div className="text-center text-gray-500 dark:text-gray-400">
-              <svg width="32" height="32" fill="none" viewBox="0 0 24 24" className="mx-auto mb-2">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" stroke="currentColor" strokeWidth="2"/>
-                <circle cx="9" cy="9" r="2" stroke="currentColor" strokeWidth="2"/>
-                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" stroke="currentColor" strokeWidth="2"/>
-              </svg>
-              <p className="text-sm">Product Image Coming Soon</p>
-            </div>
-          </div>
+        <div className="flex flex-wrap gap-6 justify-center">
+          <ModelViewer modelUrl="/tinker1.obj" />
         </div>
       </section>
 
