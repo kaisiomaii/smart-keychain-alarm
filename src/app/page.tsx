@@ -69,16 +69,85 @@ export default function ProductPage() {
         </ul>
       </section>
 
-      {/* How It Works */}
-      <section className="w-full max-w-3xl mb-12 text-left" data-animate>
-        <h2 className="text-4xl font-bold mb-2">How It Works</h2>
-        <ol className="list-decimal list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
-          <li>Attach SafeClick to your bag, keys, or belt.</li>
-          <li>In an emergency, press the button to activate the alarm.</li>
-          <li>The device emits a loud sound and can send your location (if enabled).</li>
-          <li>Deactivate by pressing and holding the button for 3 seconds.</li>
-        </ol>
-      </section>
+     {/* How It Works */}
+<section className="w-full max-w-3xl mb-12 text-left" data-animate>
+  <h2 className="text-4xl font-bold mb-8">How It Works</h2>
+  
+  {/* Steps Container */}
+  <div className="grid md:grid-cols-3 gap-6 mb-12">
+    {/* Step 1 */}
+    <div className="bg-white dark:bg-zinc-800/50 rounded-xl p-6 border border-zinc-200 dark:border-zinc-700">
+      <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xl mb-4">1</div>
+      <h3 className="text-xl font-semibold mb-3">Quick Pairing</h3>
+      <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+        Open the SafeClick app and tap <strong className="text-zinc-800 dark:text-zinc-200">Add Device</strong> on your dashboard. 
+        Enter your profile details, then scan the <strong className="text-zinc-800 dark:text-zinc-200">QR code</strong> or enter the 
+        <strong className="text-zinc-800 dark:text-zinc-200"> Product ID</strong> to pair instantly — no complicated setup required.
+      </p>
+    </div>
+    
+    {/* Step 2 */}
+    <div className="bg-white dark:bg-zinc-800/50 rounded-xl p-6 border border-zinc-200 dark:border-zinc-700">
+      <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xl mb-4">2</div>
+      <h3 className="text-xl font-semibold mb-3">Connectivity Test</h3>
+      <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed">
+        Tap the <strong className="text-zinc-800 dark:text-zinc-200">Test Connection</strong> button to verify pairing. 
+        Your device will emit a short vibration, and the app will display a success alert with your 
+        <strong className="text-zinc-800 dark:text-zinc-200"> real-time location</strong>. Once confirmed, your SafeClick is ready for use.
+      </p>
+    </div>
+    
+    {/* Step 3 */}
+    <div className="bg-white dark:bg-zinc-800/50 rounded-xl p-6 border border-zinc-200 dark:border-zinc-700">
+      <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xl mb-4">3</div>
+      <h3 className="text-xl font-semibold mb-3">One-Tap Emergency Response</h3>
+      <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed mb-3">
+        Press the correct button <strong className="text-zinc-800 dark:text-zinc-200">three times</strong> in quick succession. 
+        Your real-time location is instantly shared with the appropriate contacts or emergency services.
+      </p>
+      <p className="text-xs text-zinc-500 dark:text-zinc-500 italic">
+        ⚡ Help arrives fast, exactly when you need it.
+      </p>
+    </div>
+  </div>
+  
+  {/* Emergency Buttons Section */}
+  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 rounded-2xl p-6 border border-blue-200 dark:border-blue-800">
+    <h3 className="text-2xl font-bold mb-4 text-center">Four Dedicated Response Buttons</h3>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="bg-white dark:bg-zinc-800 rounded-lg p-4 text-center border border-blue-200 dark:border-blue-800">
+        <div className="text-3xl mb-2">🛡️</div>
+        <div className="font-semibold text-lg">Family</div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Alerts family & friends</p>
+      </div>
+      <div className="bg-white dark:bg-zinc-800 rounded-lg p-4 text-center border border-blue-200 dark:border-blue-800">
+        <div className="text-3xl mb-2">👮</div>
+        <div className="font-semibold text-lg">Police</div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Sends location + distress signal</p>
+      </div>
+      <div className="bg-white dark:bg-zinc-800 rounded-lg p-4 text-center border border-blue-200 dark:border-blue-800">
+        <div className="text-3xl mb-2">🚑</div>
+        <div className="font-semibold text-lg">Ambulance</div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Triggers medical response</p>
+      </div>
+      <div className="bg-white dark:bg-zinc-800 rounded-lg p-4 text-center border border-blue-200 dark:border-blue-800">
+        <div className="text-3xl mb-2">🚒</div>
+        <div className="font-semibold text-lg">Firetruck</div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">Activates fire alert</p>
+      </div>
+    </div>
+    <div className="text-center">
+      <div className="inline-block  text-white px-6 py-2 rounded-full text-sm font-semibold">
+        How to activate: Press the correct button 3 times quickly
+      </div>
+    </div>
+    <div className="text-center">
+      <div className="inline-block  text-white px-6 py-2 rounded-full text-sm font-semibold">
+        How to Cancel: Hold the recently clicked button for 3 seconds
+      </div>
+    </div>
+  </div>
+</section>
 
       {/* Product Gallery */}
       <section className="w-full max-w-3xl mb-12 text-left" data-animate>
@@ -95,7 +164,11 @@ export default function ProductPage() {
         <h2 className="text-4xl font-bold mb-2">For Only ₱799</h2>
         <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
           <li>Peace of mind for users and loved ones</li>
+          <li>No Subscription fees</li>
+          <li>Ultra lightweight</li>
           <li>Quick response in emergencies</li>
+          <li>One button Activation</li>
+          <li>Long-lasting Battery</li>
           <li>Lightweight and portable</li>
           <li>Simple to use for all ages</li>
         </ul>
@@ -103,13 +176,41 @@ export default function ProductPage() {
 
       {/* Target Users */}
       <section className="w-full max-w-3xl mb-12 text-left" data-animate>
-        <h2 className="text-4xl font-bold mb-2">Product Specifications</h2>
+        <h2 className="text-4xl font-bold mb-2">Physical Specifications</h2>
         <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
           <li>Weight: 100g</li>
           <li>3D Printed Casing (Thermoplastic Polyurethane)</li>
-          <li>Dimensions: 50mm x 30mm x 10mm</li>
+          <li>Dimensions: 32mm x 20mm</li>
           <li>Battery Life: Up to 2 years</li>
           <li>Waterproof Rating: IP67</li>
+          <li>Color: Gray</li>
+          <li>Attachment Method: Keychain loop / Carabiner clip / Bag strap mount</li>
+        </ul>
+      </section>
+
+      <section className="w-full max-w-3xl mb-12 text-left" data-animate>
+        <h2 className="text-4xl font-bold mb-2">Power & Battery Specifications</h2>
+        <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
+          <li>Battery Life: Up to 2 years</li>
+          <li>Battery Type:	CR2032 lithium coin cell (replaceable)</li>
+        </ul>
+      </section>
+
+      <section className="w-full max-w-3xl mb-12 text-left" data-animate>
+        <h2 className="text-4xl font-bold mb-2">Connectivity</h2>
+        <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
+          <li>Location Tracking:	GPS-enabled when paired with smartphone</li>
+          <li>Notification Type:	Push notification with real-time location link</li>
+        </ul>
+      </section>
+
+      <section className="w-full max-w-3xl mb-12 text-left" data-animate>
+        <h2 className="text-4xl font-bold mb-2">What's Included in the Box</h2>
+        <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
+          <li>1 x SafeClick device</li>
+          <li>1 x Keychain ring / Carabiner clip</li>
+          <li>1 x CR2032 battery (pre-installed)</li>
+          <li>1 x User Manual</li>
         </ul>
       </section>
 
