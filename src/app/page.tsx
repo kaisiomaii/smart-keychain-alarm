@@ -17,10 +17,10 @@ export default function ProductPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-zinc-100 dark:from-black dark:to-zinc-900 flex flex-col items-left py-12 px-4">
       {/* Hero Section */}
       <section className="w-full max-w-4xl flex flex-col items-center mb-16">
-        <Image src="/globe.svg" alt="Product Logo" width={120} height={120} className="mb-6" />
+        <Image src="/logo1.png" alt="Product Logo" width={120} height={120} className="mb-6" />
         <h1 className="text-5xl font-extrabold text-zinc-900 dark:text-zinc-100 mb-4 text-left">SafeClick</h1>
         <p className="text-xl text-zinc-700 dark:text-zinc-300 mb-6 text-left max-w-2xl">Your Personal Alarm, Always Ready.</p>
-        <p className="text-xl text-zinc-700 dark:text-zinc-300 mb-6 text-left max-w-2xl">A discreet, powerful device to deter threats and alert others instantly..</p>
+        <p className="text-xl text-zinc-700 dark:text-zinc-300 mb-6 text-left max-w-2xl">A discreet, powerful device to counter threats and alert others instantly..</p>
         <a href="#cta" className="rounded-full bg-blue-600 text-white px-8 py-3 font-semibold text-lg shadow hover:bg-blue-700 hover:scale-105 transition-all duration-200">Get Started</a>
       </section>
 
@@ -31,12 +31,12 @@ export default function ProductPage() {
       </section>
 
       {/* Problem Statement */}
-      <section className="w-full max-w-3xl mb-12 text-left" data-animate>
+      {/* <section className="w-full max-w-3xl mb-12 text-left" data-animate>
         <h2 className="text-4xl font-bold mb-2">Problem Statement</h2>
         <p className="text-zinc-700 dark:text-zinc-300">Personal safety is a growing concern in today’s world. Many people lack quick, effective tools to alert others or deter threats in emergencies. SafeClick addresses this gap with a simple, accessible solution.</p>
         <p className="text-zinc-700 dark:text-zinc-300">Always walking alone at night? SafeClick got you covered.</p>
         <p className="text-zinc-700 dark:text-zinc-300">Living in a high crime-rate area? SafeClick got you covered.</p>
-      </section>
+      </section> */}
 
       {/* Key Features */}
       <section className="w-full max-w-3xl mb-12 text-left" data-animate>
@@ -88,9 +88,11 @@ export default function ProductPage() {
         </div>
       </section>
 
+
+
       {/* Benefits */}
       <section className="w-full max-w-3xl mb-12 text-left" data-animate>
-        <h2 className="text-4xl font-bold mb-2">Benefits</h2>
+        <h2 className="text-4xl font-bold mb-2">For Only ₱799</h2>
         <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
           <li>Peace of mind for users and loved ones</li>
           <li>Quick response in emergencies</li>
@@ -104,6 +106,7 @@ export default function ProductPage() {
         <h2 className="text-4xl font-bold mb-2">Product Specifications</h2>
         <ul className="list-disc list-inside text-zinc-700 dark:text-zinc-300 space-y-2">
           <li>Weight: 100g</li>
+          <li>3D Printed Casing (Thermoplastic Polyurethane)</li>
           <li>Dimensions: 50mm x 30mm x 10mm</li>
           <li>Battery Life: Up to 2 years</li>
           <li>Waterproof Rating: IP67</li>
