@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader";
 import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader";
 import { Html, OrbitControls, useGLTF, useProgress } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
-
-function OBJModel({ url, onReady }: { url: string; onReady?: (info: { center: THREE.Vector3; radius: number }) => void }) {
+function OBJModel({ url }: { url: string }) {
   const mtlUrl = url.replace(/\.obj$/i, ".mtl");
   const materials = useLoader(MTLLoader, mtlUrl) as any;
   const scene = useLoader(OBJLoader, url, (loader) => {
@@ -17,18 +17,23 @@ function OBJModel({ url, onReady }: { url: string; onReady?: (info: { center: TH
   }) as THREE.Object3D;
 
   const ref = useRef<THREE.Object3D>(null);
-  const mountedRef = useRef(true);
-
-   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+  const { camera, controls } = useThree();
+  
+  // Cast camera to PerspectiveCamera and controls to OrbitControls
+  const perspectiveCamera = camera as THREE.PerspectiveCamera;
+  const orbitControls = controls as OrbitControlsImpl | null;
 
   useEffect(() => {
     if (!ref.current) return;
 
+    // First, reset transformations
+    ref.current.position.set(0, 0, 0);
+    ref.current.rotation.set(0, 0, 0);
+    ref.current.scale.set(1, 1, 1);
+    
+    // Update matrix to get fresh bounds
+    ref.current.updateMatrixWorld(true);
+    
     const box = new THREE.Box3().setFromObject(ref.current);
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
@@ -37,31 +42,67 @@ function OBJModel({ url, onReady }: { url: string; onReady?: (info: { center: TH
     const scale = maxDim > 0 ? 0.9 / maxDim : 1;
     ref.current.scale.setScalar(scale);
 
-    // Recompute bounds after scaling so we can position correctly
+    // Recompute bounds after scaling
     ref.current.updateMatrixWorld(true);
     const scaledBox = new THREE.Box3().setFromObject(ref.current);
 
-    // Center the model in X/Z and place its bottom on the grid (y = 0)
+    // Center the model
     const center = new THREE.Vector3();
     scaledBox.getCenter(center);
     const minY = scaledBox.min.y;
+    
+    // Apply rotation FIRST, then position
+    ref.current.rotation.y = Math.PI / 2; // Face front for OBJ
+    
+    // Then set position to center
     ref.current.position.set(-center.x, -minY, -center.z);
+    
+    // Update bounds after rotation and position
+    ref.current.updateMatrixWorld(true);
+    const finalBox = new THREE.Box3().setFromObject(ref.current);
+    
+    // Fit camera to model
+    const sphere = finalBox.getBoundingSphere(new THREE.Sphere());
+    const worldCenter = sphere.center.clone();
+    const radius = sphere.radius;
 
-    const sphere = scaledBox.getBoundingSphere(new THREE.Sphere());
-    const worldCenter = sphere.center.clone().add(ref.current.position);
-    if (onReady) onReady({ center: worldCenter, radius: sphere.radius });
-  }, [scene, onReady]);
+    // Place camera at a distance so the bounding sphere fills more of the view
+    const fov = THREE.MathUtils.degToRad(perspectiveCamera.fov);
+    const distance = radius / Math.sin(fov / 2) * 1.05;
+    perspectiveCamera.position.set(worldCenter.x, worldCenter.y + radius * 0.25, worldCenter.z + distance);
+    perspectiveCamera.lookAt(worldCenter);
+
+    if (orbitControls) {
+      orbitControls.target.copy(worldCenter);
+      orbitControls.minDistance = Math.max(radius * 0.4, 0.5);
+      orbitControls.maxDistance = radius * 6;
+      orbitControls.update();
+    }
+  }, [scene, perspectiveCamera, orbitControls]);
 
   return <primitive ref={ref} object={scene} />;
 }
 
-function Model({ url, onReady }: { url: string; onReady?: (info: { center: THREE.Vector3; radius: number }) => void }) {
+function Model({ url }: { url: string }) {
   const { scene } = useGLTF(url);
   const ref = useRef<THREE.Object3D>(null);
+  const { camera, controls } = useThree();
+  
+  // Cast camera to PerspectiveCamera and controls to OrbitControls
+  const perspectiveCamera = camera as THREE.PerspectiveCamera;
+  const orbitControls = controls as OrbitControlsImpl | null;
 
   useEffect(() => {
     if (!ref.current) return;
 
+    // First, reset transformations
+    ref.current.position.set(0, 0, 0);
+    ref.current.rotation.set(0, 0, 0);
+    ref.current.scale.set(1, 1, 1);
+    
+    // Update matrix to get fresh bounds
+    ref.current.updateMatrixWorld(true);
+    
     const box = new THREE.Box3().setFromObject(ref.current);
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
@@ -78,34 +119,54 @@ function Model({ url, onReady }: { url: string; onReady?: (info: { center: THREE
     const scale = maxDim > 0 ? 1.2 / maxDim : 1;
     ref.current.scale.setScalar(scale);
 
-    // Recompute bounds after scaling so positioning is accurate
+    // Recompute bounds after scaling
     ref.current.updateMatrixWorld(true);
     const scaledBox = new THREE.Box3().setFromObject(ref.current);
 
-    // Center the model in X/Z and place its bottom on the grid (y = 0)
+    // Center the model
     const center = new THREE.Vector3();
     scaledBox.getCenter(center);
     const minY = scaledBox.min.y;
+    
+    // Apply rotation FIRST, then position
+    ref.current.rotation.y = Math.PI / 2; // Face front for GLTF as well
+    ref.current.rotation.x = 0;
+    ref.current.rotation.z = 0;
+    
+    // Then set position to center
     ref.current.position.set(-center.x, -minY, -center.z);
-
-    ref.current.rotation.y = Math.PI;
-
+    
+    // Update bounds after rotation and position
+    ref.current.updateMatrixWorld(true);
+    const finalBox = new THREE.Box3().setFromObject(ref.current);
+    
     // Debug info for visibility issues.
-    const bounds = scaledBox.getSize(new THREE.Vector3()).toArray();
-    const sphere = scaledBox.getBoundingSphere(new THREE.Sphere());
+    const bounds = finalBox.getSize(new THREE.Vector3()).toArray();
+    const sphere = finalBox.getBoundingSphere(new THREE.Sphere());
     console.log("Loaded GLTF scene:", {
       childCount: ref.current.children.length,
       bounds,
       radius: sphere.radius,
       hasGeometry,
     });
-    const worldCenter = sphere.center.clone().add(ref.current.position);
-    //if (onReady ) onReady({ center: worldCenter, radius: sphere.radius });
-    if (onReady) {
-  setTimeout(() => {
-    onReady({ center: worldCenter, radius: sphere.radius });
-  }, 0);
-}
+
+    // Fit camera to model
+    const worldCenter = sphere.center.clone();
+    const radius = sphere.radius;
+
+    // Place camera at a distance so the bounding sphere fills more of the view
+    const fov = THREE.MathUtils.degToRad(perspectiveCamera.fov);
+    const distance = radius / Math.sin(fov / 2) * 1.05;
+    perspectiveCamera.position.set(worldCenter.x, worldCenter.y + radius * 0.25, worldCenter.z + distance);
+    perspectiveCamera.lookAt(worldCenter);
+
+    if (orbitControls) {
+      orbitControls.target.copy(worldCenter);
+      orbitControls.minDistance = Math.max(radius * 0.4, 0.5);
+      orbitControls.maxDistance = radius * 6;
+      orbitControls.update();
+    }
+
     // Force material visibility (common GLTF issue).
     ref.current.traverse((child) => {
       if (child instanceof THREE.Mesh) {
@@ -144,7 +205,7 @@ function Model({ url, onReady }: { url: string; onReady?: (info: { center: THREE
         });
       }
     });
-  }, [scene]);
+  }, [scene, perspectiveCamera, orbitControls]);
 
   return <primitive ref={ref} object={scene} />;
 }
@@ -191,42 +252,51 @@ class ModelErrorBoundary extends Component<
   }
 }
 
-function FitCamera({ target }: { target: { center: THREE.Vector3; radius: number } | null }) {
-  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
-  const controls = useThree((state) => state.controls) as any;
-
-  useEffect(() => {
-    if (!target) return;
-    const { center, radius } = target;
-
-    // Place camera at a distance so the bounding sphere fills more of the view
-    const fov = THREE.MathUtils.degToRad(camera.fov);
-    const distance = radius / Math.sin(fov / 2) * 1.05;
-    camera.position.set(center.x, center.y + radius * 0.25, center.z + distance);
-    camera.lookAt(center);
-
-    if (controls) {
-      controls.target.copy(center);
-      controls.minDistance = Math.max(radius * 0.4, 0.5);
-      controls.maxDistance = radius * 6;
-      controls.update();
-    }
-  }, [camera, controls, target]);
-
-  
-  return null;
-}
-
 export default function ModelViewer({ modelUrl }: { modelUrl: string }) {
-  const [fitTarget, setFitTarget] = useState<{ center: THREE.Vector3; radius: number } | null>(null);
   const isOBJ = modelUrl.endsWith(".obj");
+  const [retryKey, setRetryKey] = useState(0);
+
+  // Handle WebGL context loss by remounting the canvas
+  useEffect(() => {
+    const handleContextLoss = (event: Event) => {
+      event.preventDefault();
+      console.log("WebGL context lost, remounting canvas...");
+      setRetryKey((prev) => prev + 1);
+    };
+
+    // Add event listener for context loss
+    const canvas = document.querySelector("canvas");
+    if (canvas) {
+      canvas.addEventListener("webglcontextlost", handleContextLoss);
+    }
+
+    return () => {
+      if (canvas) {
+        canvas.removeEventListener("webglcontextlost", handleContextLoss);
+      }
+    };
+  }, []);
 
   return (
-    <div className="w-80 h-60 md:w-96 md:h-72 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden shadow relative">
+    <div className="w-full h-full min-h-[300px] md:min-h-[400px] bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden shadow relative">
       <Canvas
-        gl={{ antialias: true, alpha: true }}
-        style={{ background: "transparent" }}
-        camera={{ position: [0, 0, 1.5], fov: 60 }}
+        key={retryKey}
+        gl={{ 
+          antialias: true, 
+          alpha: true,
+          preserveDrawingBuffer: true,
+          powerPreference: "high-performance",
+          failIfMajorPerformanceCaveat: false
+        }}
+        style={{ background: "transparent", width: "100%", height: "100%" }}
+        camera={{ position: [0, 0, 1.5], fov: 45 }}
+        onCreated={({ gl }) => {
+          const canvas = gl.domElement;
+          canvas.addEventListener('webglcontextlost', (event) => {
+            event.preventDefault();
+            console.log('WebGL context lost, attempting to restore...');
+          });
+        }}
       >
         <color attach="background" args={["#0f172a"]} />
         <ambientLight intensity={0.8} />
@@ -236,16 +306,27 @@ export default function ModelViewer({ modelUrl }: { modelUrl: string }) {
         <ModelErrorBoundary>
           <Suspense fallback={<LoaderFallback />}>
             {isOBJ ? (
-              <OBJModel url={modelUrl} onReady={setFitTarget} />
+              <OBJModel url={modelUrl} />
             ) : (
-              <Model url={modelUrl} onReady={setFitTarget} />
+              <Model url={modelUrl} />
             )}
           </Suspense>
         </ModelErrorBoundary>
-        <OrbitControls enableZoom={true} enablePan={false} />
-        <FitCamera target={fitTarget} />
+        <OrbitControls 
+          enableZoom={true} 
+  enablePan={true}
+  enableRotate={true}
+  autoRotate={true}        // Set to true if you want auto-spin
+  autoRotateSpeed={1.5}
+  enableDamping={true}       // Smooth rotation
+  dampingFactor={0.05}
+  rotateSpeed={1.0}          // How fast it rotates when dragging
+  zoomSpeed={1.2}            // How fast zooming responds
+  panSpeed={0.8}             // How fast panning responds
+  minDistance={0.5}          // How close you can zoom
+  maxDistance={10}           // How far you can zoom
+        />
       </Canvas>
-
     </div>
   );
 }
