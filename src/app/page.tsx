@@ -9,21 +9,40 @@ export default function ProductPage() {
   const [anonymous, setAnonymous] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", feedback: "" });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const modelContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useScrollAnimation();
+
+  const screenshots = [
+    "/screenshots/1.png",
+    "/screenshots/2.png",
+    "/screenshots/3.png",
+    "/screenshots/4.png",
+    "/screenshots/5.png",
+    "/screenshots/6.png",
+    "/screenshots/7.png",
+    "/screenshots/8.png",
+    "/screenshots/9.png",
+    "/screenshots/10.png",
+    "/screenshots/11.png",
+    "/screenshots/12.png",
+    "/screenshots/13.png",
+    "/screenshots/14.png",
+    "/screenshots/15.png"
+  ];
 
   const toggleFullscreen = () => {
     if (!modelContainerRef.current) return;
 
     if (!isFullscreen) {
-      // Enter fullscreen
       if (modelContainerRef.current.requestFullscreen) {
         modelContainerRef.current.requestFullscreen();
       }
       setIsFullscreen(true);
     } else {
-      // Exit fullscreen
       if (document.exitFullscreen) {
         document.exitFullscreen();
       }
@@ -42,6 +61,52 @@ export default function ProductPage() {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
   }, []);
+
+  // App preview functions
+  const scrollLeft = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: -300, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: 300, behavior: 'smooth' });
+    }
+  };
+
+  const openFullscreenImage = (image: string, index: number) => {
+    setSelectedImage(image);
+    setCurrentImageIndex(index);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeFullscreenImage = () => {
+    setSelectedImage(null);
+    document.body.style.overflow = 'auto';
+  };
+
+  const nextImage = () => {
+    const nextIndex = (currentImageIndex + 1) % screenshots.length;
+    setCurrentImageIndex(nextIndex);
+    setSelectedImage(screenshots[nextIndex]);
+  };
+
+  const prevImage = () => {
+    const prevIndex = (currentImageIndex - 1 + screenshots.length) % screenshots.length;
+    setCurrentImageIndex(prevIndex);
+    setSelectedImage(screenshots[prevIndex]);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') {
+      prevImage();
+    } else if (e.key === 'ArrowRight') {
+      nextImage();
+    } else if (e.key === 'Escape') {
+      closeFullscreenImage();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-zinc-100 dark:from-black dark:to-zinc-900 flex flex-col items-center py-12 px-4">
@@ -182,15 +247,162 @@ export default function ProductPage() {
             </div>
           </div>
           <div className="text-center space-y-2">
-            <p className="text-sm font-semibold  ">
+            <p className="text-sm font-semibold">
               ⚡ How to activate: Press the correct button 3 times quickly
             </p>
-            <p className="text-sm font-semibold  ">
+            <p className="text-sm font-semibold">
               🔄 How to cancel: Hold the recently clicked button for 3 seconds
             </p>
           </div>
         </div>
       </section>
+
+      {/* App Preview - Horizontal Scroll with Fullscreen Modal */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold bg-gradient-to-r from-[#21133b] to-[#3b7977] bg-clip-text text-transparent">
+            App Preview
+          </h2>
+          <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
+            See how the Smart Keychain Alarm app works
+          </p>
+        </div>
+        
+        {/* Horizontal Scroll Container with Navigation */}
+        <div className="relative group">
+          {/* Left Navigation Button */}
+          <button
+            onClick={scrollLeft}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-full p-2 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            aria-label="Scroll left"
+          >
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          
+          {/* Horizontal Scroll Container */}
+          <div
+            ref={scrollContainerRef}
+            className="flex overflow-x-auto gap-4 pb-4 scroll-smooth"
+            style={{ scrollbarWidth: 'thin', msOverflowStyle: 'auto' }}
+          >
+            {screenshots.map((screenshot, index) => (
+              <div 
+                key={index}
+                className="relative flex-shrink-0 w-48 sm:w-56 md:w-64 rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group/image"
+                onClick={() => openFullscreenImage(screenshot, index)}
+              >
+                <img
+                  src={screenshot}
+                  alt={`App screenshot ${index + 1}`}
+                  className="w-full h-auto object-cover transition-transform duration-300 group-hover/image:scale-105"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover/image:bg-black/40 transition-all duration-300 flex items-center justify-center">
+                  <svg 
+                    className="opacity-0 group-hover/image:opacity-100 transition-opacity duration-300 text-white" 
+                    width="32" 
+                    height="32" 
+                    fill="none" 
+                    viewBox="0 0 24 24" 
+                    stroke="currentColor" 
+                    strokeWidth="2"
+                  >
+                    <path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* Right Navigation Button */}
+          <button
+            onClick={scrollRight}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 dark:bg-gray-800/90 hover:bg-white dark:hover:bg-gray-800 rounded-full p-2 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            aria-label="Scroll right"
+          >
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        
+        {/* Scroll Hint */}
+        <div className="text-center mt-6 text-sm text-gray-500 dark:text-gray-400">
+          ← Scroll horizontally → Click on any screenshot to view fullscreen
+        </div>
+      </div>
+
+      {/* Fullscreen Modal for App Preview */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          onClick={closeFullscreenImage}
+          onKeyDown={handleKeyDown}
+          tabIndex={0}
+        >
+          {/* Close Button */}
+          <button
+            onClick={closeFullscreenImage}
+            className="absolute top-4 right-4 z-10 bg-white/10 hover:bg-white/20 rounded-full p-2 transition-all duration-200"
+            aria-label="Close fullscreen"
+          >
+            <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2">
+              <path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          
+          {/* Previous Button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              prevImage();
+            }}
+            className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 rounded-full p-3 transition-all duration-200"
+            aria-label="Previous image"
+          >
+            <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2">
+              <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          
+          {/* Image Container */}
+          <div 
+            className="max-w-[90vw] max-h-[90vh] relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={selectedImage}
+              alt={`Screenshot ${currentImageIndex + 1}`}
+              className="max-w-full max-h-[90vh] object-contain rounded-lg"
+            />
+            
+            {/* Image Counter */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
+              {currentImageIndex + 1} / {screenshots.length}
+            </div>
+          </div>
+          
+          {/* Next Button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              nextImage();
+            }}
+            className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 rounded-full p-3 transition-all duration-200"
+            aria-label="Next image"
+          >
+            <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth="2">
+              <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          
+          {/* Keyboard Hint */}
+          <div className="absolute bottom-4 right-4 text-white/50 text-xs hidden sm:block">
+            ← → to navigate • ESC to close
+          </div>
+        </div>
+      )}
 
       {/* Product Gallery - Centered with Fullscreen Button */}
       <section className="w-full max-w-5xl mb-16 text-center" data-animate>
@@ -328,76 +540,6 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
-
-      {/* Call To Action - Centered */}
-      {/* <section id="cta" className="w-full max-w-3xl mb-16 text-center" data-animate>
-        <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-[#21133b] to-[#3b7977] bg-clip-text text-transparent">
-          Ready to Secure Your World?
-        </h2>
-        <p className="text-zinc-600 dark:text-zinc-400 mb-8">
-          Join thousands of satisfied customers who trust SafeClick for their personal safety
-        </p>
-        <a href="#" className="inline-block rounded-full bg-gradient-to-r from-[#21133b] to-[#3b7977] text-white px-12 py-4 font-semibold text-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200">
-          Pre-Order Now
-        </a>
-      </section> */}
-
-      {/* Feedback Form - Centered */}
-      {/* <section className="w-full max-w-2xl mb-16 text-center" data-animate>
-        <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-[#21133b] to-[#3b7977] bg-clip-text text-transparent">
-          Send A Message
-        </h2>
-        <p className="text-zinc-600 dark:text-zinc-400 mb-8">
-          Let us know if you have questions about SafeClick, or share your experience with SafeClick
-        </p>
-
-        <div className="bg-white/50 dark:bg-zinc-800/50 rounded-2xl p-8">
-          <label className="flex items-center justify-center gap-3 mb-6">
-            <input
-              type="checkbox"
-              checked={anonymous}
-              onChange={(e) => setAnonymous(e.target.checked)}
-              className="h-5 w-5 rounded border-zinc-400 text-[#21133b] focus:ring-[#3b7977]"
-            />
-            <span className="text-zinc-700 dark:text-zinc-300">Submit anonymously</span>
-          </label>
-
-          {!anonymous && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-              <input
-                value={form.name}
-                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                placeholder="Your name"
-                className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm focus:border-[#3b7977] focus:outline-none focus:ring-1 focus:ring-[#3b7977] dark:border-zinc-700 dark:bg-zinc-900"
-              />
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
-                placeholder="Email address"
-                className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm focus:border-[#3b7977] focus:outline-none focus:ring-1 focus:ring-[#3b7977] dark:border-zinc-700 dark:bg-zinc-900"
-              />
-            </div>
-          )}
-
-          <textarea
-            value={form.feedback}
-            onChange={(e) => setForm((prev) => ({ ...prev, feedback: e.target.value }))}
-            placeholder="Share your thoughts..."
-            rows={4}
-            className="w-full resize-none rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm focus:border-[#3b7977] focus:outline-none focus:ring-1 focus:ring-[#3b7977] dark:border-zinc-700 dark:bg-zinc-900 mb-4"
-          />
-
-          <button
-            className="w-full rounded-xl bg-gradient-to-r from-[#21133b] to-[#3b7977] text-white px-6 py-3 font-semibold hover:scale-105 transition-all duration-200"
-            onClick={() => {
-              alert(`Feedback submitted${anonymous ? " anonymously" : ""}!\n\n${anonymous ? "Thank you for your feedback!" : `Name: ${form.name}\nEmail: ${form.email}\nFeedback: ${form.feedback}`}`);
-            }}
-          >
-            Submit Feedback
-          </button>
-        </div>
-      </section> */}
 
       {/* Footer - Centered */}
       <footer className="w-full max-w-6xl py-12 border-t border-zinc-200 dark:border-zinc-800 mt-8">
